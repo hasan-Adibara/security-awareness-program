@@ -24,7 +24,7 @@ Each of these decisions has an administrator-shaped twin: the helpdesk agent who
 
 ## The forgetting curve is the real adversary: a mental model for cadence
 
-The frame that organizes training design for me is **the decay budget**: every unit of training an employee receives starts decaying immediately, and the decay is fast enough that an annual program is spending its entire budget on a memory that has already left the building. The classical retention research -- Ebbinghaus's forgetting curve -- puts the loss at roughly half of learned material within days and most of it within weeks without reinforcement; my operational version, tuned to what I observe in campaigns, is blunter: a behavior drilled in January is barely measurable in the June simulation unless something in between rehearsed it. The model converts directly into design arithmetic. A one-hour annual module buys one hour of exposure that decays to near zero inside a quarter; the same total budget as twelve five-minute touches spread across the year keeps the behavior above the decay floor continuously, because spacing beats duration -- one of the most replicated findings in learning research, and exactly inverted by how compliance training is bought. The decay budget also explains campaign-to-campaign observation: the employees who resist my pretexts are rarely the ones with the most completions logged -- they are the ones with a recent story, a colleague who got hit, a manager who reported something last month. Stories are rehearsal; they reset the decay clock for the whole team, which is why a well-told incident anecdote outperforms a module costing fifty times more. The design rule: budget in exposures-per-quarter, not hours-per-year, and treat every published incident story, simulation interstitial, and manager retelling as inventory in that budget.
+The frame that organizes training design for me is **the decay budget**: every unit of training starts decaying immediately, and the decay is fast enough that an annual program spends its entire budget on a memory that has already left the building. The retention research puts the loss at roughly half within days; my operational version, tuned to campaigns, is blunter: a behavior drilled in January is barely measurable in the June simulation unless something in between rehearsed it. The arithmetic converts directly into design: a one-hour annual module decays to near zero inside a quarter, while the same budget as twelve five-minute touches keeps the behavior above the decay floor continuously, because spacing beats duration. It also explains what campaigns show: the employees who resist my pretexts are rarely the ones with the most completions -- they are the ones with a recent story, a colleague who got hit, a manager who reported something last month. Stories are rehearsal; they reset the decay clock for the whole team. Budget in exposures-per-quarter, not hours-per-year.
 
 ## Culture is what happens when no test is running
 
@@ -67,11 +67,11 @@ A missed detection you learn about in three minutes from a clerk is cheaper than
 
 ## Segmentation, cadence, and the humility of small doses
 
-One-size annual training optimizes for the audit, not the adversary. Split the population by risk and role: finance gets payment-fraud drills including consented live social-engineering calls; engineers get secure-development reinforcement tied to real defects from your own code reviews; executives get whaling simulations because they are the highest-value targets and the least supervised; everyone gets short, frequent, context-specific touches instead of a yearly marathon. When someone fails, respond with practice, not punishment: punitive simulation programs get discovered by employees, and then you are measuring your workforce's ability to hide. ISO 27001's awareness clauses and NIST CSF's Protect function will happily certify a completion-rate program that fools no attacker; the certificate is not the point. One honest note about measurement ceilings: simulation metrics saturate. After a few quarters, click rates stop moving no matter what you do -- that is the signal to change the instrument (multi-stage lures, voice tests, role-specific drills), not to celebrate the plateau.
+One-size annual training optimizes for the audit, not the adversary. Split the population by risk and role: finance gets payment-fraud drills including consented live social-engineering calls; engineers get secure-development reinforcement tied to real defects from your own code reviews; executives get whaling simulations because they are the highest-value targets and the least supervised; everyone gets short, frequent, context-specific touches instead of a yearly marathon. When someone fails, respond with practice, not punishment: punitive simulation programs get discovered by employees, and then you are measuring your workforce's ability to hide. One honest note about measurement ceilings: simulation metrics saturate. After a few quarters, click rates stop moving no matter what you do -- that is the signal to change the instrument (multi-stage lures, voice tests, role-specific drills), not to celebrate the plateau.
 
 ## The cost accounting: what awareness actually costs, per unit of effect
 
-Awareness budgets deserve the same arithmetic as any control, and the per-unit numbers reframe the spending. A typical enterprise module program costs tens of dollars per employee per year in licenses plus two to four hours of staff time; at a blended internal rate that is well over a hundred dollars per employee annually -- for an instrument whose effect decays within a quarter. The same money as quarterly five-minute micro-drills costs a fraction of the hours, reaches each decision four times a year, and keeps the behavior above the decay floor. The measurement side has its own price: each simulation campaign costs the SOC triage minutes, the mail team a pass-through negotiation, and the program staff design hours -- for a thousand employees, a well-run quarterly campaign is realistically a person-week per quarter. That is cheap per decision measured and expensive per vanity metric, another reason to keep the metric set small. The loudest step in the whole program is the consented social-engineering call against finance or the help desk: live confusion, possible incident reports, real emotional cost -- which is why those tests are scheduled, scripted, artifact-bounded, and debriefed. The quietest step with the highest compounding return is publishing the outcome story: near-zero system cost, no detection exposure, and it resets the decay clock for every employee who reads it.
+Awareness budgets deserve the same arithmetic as any control. A typical enterprise module program costs tens of dollars per employee per year in licenses plus two to four hours of staff time -- well over a hundred dollars per employee annually for an instrument whose effect decays within a quarter; the same money as quarterly five-minute micro-drills reaches each decision four times a year and stays above the decay floor. The measurement side has its own price: for a thousand employees, a well-run quarterly campaign is realistically a person-week per quarter -- cheap per decision measured, expensive per vanity metric. The loudest step is the consented social-engineering call against finance or the help desk: live confusion, possible incident reports, real emotional cost -- which is why those tests are scheduled, scripted, artifact-bounded, and debriefed. The quietest step with the highest compounding return is publishing the outcome story: near-zero cost, and it resets the decay clock.
 
 ## Where programs fail, and the recovery that preserves the measurement
 
@@ -112,6 +112,28 @@ Metric-C is the sleeper: it detects the process being bypassed, which is how rea
 ## What I would hunt next
 
 Two threads. First: residue measurement -- inventory the organization's human decisions that have no engineered alternative, and track how that list shrinks per quarter; the shrink rate is a better program KPI than any simulation statistic. Both require treating the program as a measurement instrument first, which is the standard this file has applied to every metric it kept.
+
+## Proof of concept
+
+`v5-poc/security-awareness-program-poc.py` is the measurement pipeline behind the decision inventory: per-cohort report rate, median time-to-report, cohort trend with an explicit plateau flag, and a blended org-wide rate printed last so you can watch it hide the finance tail. `--selftest` asserts the fixture's shape -- finance improving, engineering flat, median time-to-report falling.
+
+```
+$ python security-awareness-program-poc.py
+decision: report_message
+  engineering  2026-Q3   rate=34%   median-ttr=58 min
+  finance      2026-Q3   rate=21%   median-ttr=40 min
+  finance      2026-Q4   rate=38%   median-ttr=17 min
+  trend engineering  +3% -> flat (plateau)
+  trend finance      +16% -> improving
+
+blended org-wide rate: 31.3%   <-- hides the finance tail entirely
+```
+
+The numbers come from the embedded fixture; against your own export the same shape appears, and a flat trend line is the signal to change the instrument, not to celebrate stability.
+
+## The lab
+
+`v5-lab/security-awareness-program-lab.yml` runs the analyzer in a no-network Python container over the embedded fixture, or over `awareness-export.csv` if you drop your own quarterly export next to it. Ten minutes, zero dependencies.
 
 ---
 
