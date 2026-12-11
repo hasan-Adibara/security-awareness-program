@@ -1,0 +1,30 @@
+# security-awareness-program -- reproducible lab (under 30 minutes)
+#
+# The POC (v5-poc/security-awareness-program-poc.py) is a decision-metrics
+# analyzer, so the lab is a container that runs it over YOUR quarterly exports
+# plus the embedded fixture. No network access needed at run time.
+#
+# Quick start (any machine with docker):
+#   docker compose -f security-awareness-program-lab.yml run metrics
+#
+# To analyze your own export instead of the fixture:
+#   1. Export one CSV with columns: cohort,quarter,decision,delivered,reported,
+#      report_minutes (one row per simulation wave or drill).
+#   2. Place it next to this file as awareness-export.csv.
+#   3. docker compose -f security-awareness-program-lab.yml run metrics \
+#        python /work/poc.py --file /data/awareness-export.csv
+#
+# What a healthy run shows: per-cohort rates that differ sharply (finance tail
+# visible), median time-to-report falling quarter over quarter, and a blended
+# org-wide rate printed last so you can watch it hide the finance tail.
+
+services:
+  metrics:
+    image: python:3.12-alpine
+    working_dir: /work
+    volumes:
+      - ../v5-poc/security-awareness-program-poc.py:/work/poc.py:ro
+      - .:/data:ro
+    # no network: the analyzer is local-only by design
+    network_mode: none
+    command: python /work/poc.py
